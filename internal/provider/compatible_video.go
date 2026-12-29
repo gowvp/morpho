@@ -38,8 +38,8 @@ func (CompatibleVideo) Validate(r studio.ProviderRequest) error {
 	if !slices.Contains([]string{"16:9", "9:16"}, r.Request.Ratio) {
 		return errors.New("兼容视频协议仅支持横屏或竖屏")
 	}
-	if r.Request.Resolution != "720p" && r.Request.Resolution != "1080p" {
-		return errors.New("兼容视频协议仅支持720p与1080p（由网关实际能力决定）")
+	if r.Request.Resolution != "720p" {
+		return errors.New("当前兼容视频协议限定720p")
 	}
 	if r.Request.Operation == studio.ImageToVideo && (len(r.Media) != 1 || r.Media[0].Role != "first_frame" || r.Media[0].URL != "" || !slices.Contains([]string{"image/jpeg", "image/png", "image/webp"}, r.Media[0].MIME)) {
 		return errors.New("兼容图生视频仅支持本地首帧图片")
@@ -88,13 +88,7 @@ func (a CompatibleVideo) Submit(ctx context.Context, p studio.Provider, key stri
 	if r.Request.Ratio == "9:16" {
 		size = "720x1280"
 	}
-	if r.Request.Resolution == "1080p" {
-		if r.Request.Ratio == "16:9" {
-			size = "1920x1080"
-		} else {
-			size = "1080x1920"
-		}
-	}
+
 	for k, v := range map[string]string{"model": p.Model, "prompt": r.Request.Prompt, "seconds": strconv.Itoa(r.Request.Duration), "size": size} {
 		if e := w.WriteField(k, v); e != nil {
 			return studio.Task{}, e

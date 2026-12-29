@@ -5,7 +5,6 @@ import (
 	"crypto/sha256"
 	"encoding/hex"
 	"errors"
-	"fmt"
 	"io"
 	"net/url"
 	"slices"
@@ -204,7 +203,7 @@ func (c *Core) validate(ctx context.Context, p Provider, r Request) error {
 	if r.Duration < 0 || r.Duration > 30 {
 		return errors.New("时长无效")
 	}
-	if r.Ratio != "" && !slices.Contains([]string{"16:9", "9:16", "1:1", "4:3", "3:4", "21:9", "adaptive"}, r.Ratio) {
+	if r.Ratio != "" && !slices.Contains([]string{"16:9", "9:16", "1:1", "4:3", "3:4", "3:2", "2:3", "21:9", "adaptive"}, r.Ratio) {
 		return errors.New("画面比例无效")
 	}
 	localCount := 0
@@ -299,7 +298,14 @@ func (c *Core) Run(ctx context.Context) error {
 	defer tick.Stop()
 	for {
 		if e := c.Step(ctx); e != nil && ctx.Err() == nil {
-			return fmt.Errorf("任务调度失败: %w", e)
+			// No charged submission is repeated after ambiguous DB/IO failure.
+			_ = c.store.RecoverSubmissions(ctx)
+			select {
+			case <-ctx.Done():
+				return nil
+			case <-time.After(5 * time.Second):
+			}
+			continue
 		}
 		select {
 		case <-ctx.Done():

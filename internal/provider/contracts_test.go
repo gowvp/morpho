@@ -59,7 +59,7 @@ func TestOfficialOpenAIImageSDKGenerateEditAndNoRetry(t *testing.T) {
 	defer srv.Close()
 	sdk := Images{HTTP: srv.Client()}
 	p := studio.Provider{BaseURL: srv.URL + "/v1", Model: "gpt-image-2.6-flare"}
-	req := studio.ProviderRequest{Model: p.Model, Request: studio.Request{Operation: studio.ImageGenerate, Prompt: "fixture", Ratio: "16:9"}}
+	req := studio.ProviderRequest{Model: p.Model, Request: studio.Request{Operation: studio.ImageGenerate, Prompt: "fixture", Ratio: "3:2"}}
 	task, e := sdk.Submit(t.Context(), p, "synthetic", req)
 	if e != nil || !bytes.Equal(task.Bytes, png) {
 		t.Fatal(e)

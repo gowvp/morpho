@@ -35,7 +35,7 @@ func (Images) Validate(r studio.ProviderRequest) error {
 			}
 		}
 	}
-	if !slices.Contains([]string{"", "1:1", "16:9", "9:16"}, r.Request.Ratio) {
+	if !slices.Contains([]string{"", "1:1", "3:2", "2:3"}, r.Request.Ratio) {
 		return errors.New("图像模式仅支持方图、横图、竖图")
 	}
 	return nil
@@ -46,9 +46,9 @@ func (a Images) Submit(ctx context.Context, p studio.Provider, key string, r stu
 	}
 	size := "1024x1024"
 	switch r.Request.Ratio {
-	case "16:9":
+	case "3:2":
 		size = "1536x1024"
-	case "9:16":
+	case "2:3":
 		size = "1024x1536"
 	}
 	hc := noRedirect(a.HTTP)

@@ -1,7 +1,7 @@
 package studioapi
 
 import (
-	"encoding/json"
+	"encoding/json/v2"
 	"errors"
 	"github.com/gin-gonic/gin"
 	"github.com/ixugo/aigc-studio/internal/core/studio"
@@ -114,12 +114,8 @@ func body[I any, O any](fn func(*gin.Context, I) (O, error)) gin.HandlerFunc {
 			return zero, reason.ErrBadRequest.WithMsg("需要JSON请求")
 		}
 		c.Request.Body = http.MaxBytesReader(c.Writer, c.Request.Body, 64<<10)
-		d := json.NewDecoder(c.Request.Body)
-		d.DisallowUnknownFields()
-		if e := d.Decode(&in); e != nil {
-			return zero, reason.ErrBadRequest.WithMsg("请求格式无效")
-		}
-		if e := d.Decode(new(any)); e != io.EOF {
+		raw, e := io.ReadAll(c.Request.Body)
+		if e != nil || json.Unmarshal(raw, &in, json.RejectUnknownMembers(true)) != nil {
 			return zero, reason.ErrBadRequest.WithMsg("请求格式无效")
 		}
 		out, e := fn(c, in)
