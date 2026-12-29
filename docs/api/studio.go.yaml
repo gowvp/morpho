@@ -1,0 +1,125 @@
+openapi: 3.1.0
+info:
+  title: AIGC Studio 本地接口
+  version: 0.1.0
+servers:
+  - url: /api/v1
+paths:
+  /catalog:
+    get: {summary: 可接入供应商能力, responses: {'200': {description: ProviderKind[]}}}
+  /providers:
+    get: {summary: 已配置供应商及密钥是否存在，不返回密钥, responses: {'200': {description: ProviderView[]}}}
+    post:
+      summary: 新增或更新供应商
+      parameters: [{$ref: '#/components/parameters/localWrite'}]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: {$ref: '#/components/schemas/ProviderInput'}
+      responses: {'200': {description: ProviderView}, '400': {description: 参数错误}, '403': {description: 非同源操作}}
+  /assets:
+    get: {summary: 素材列表, responses: {'200': {description: Asset[]}}}
+    post:
+      summary: 导入一个素材（最大256MiB）
+      parameters: [{$ref: '#/components/parameters/localWrite'}]
+      requestBody:
+        required: true
+        content:
+          multipart/form-data:
+            schema: {type: object, required: [file], properties: {file: {type: string, format: binary}}}
+      responses: {'200': {description: Asset}, '400': {description: 素材无效}}
+  /assets/{id}/content:
+    parameters: [{$ref: '#/components/parameters/id'}]
+    get:
+      summary: 本地媒体预览及下载，支持 Range
+      parameters: [{name: download, in: query, schema: {type: string, enum: ['1']}}]
+      responses: {'200': {description: 媒体}, '206': {description: 部分媒体}, '404': {description: 不存在}}
+    head:
+      summary: 获取媒体头
+      responses: {'200': {description: 媒体头}}
+  /jobs:
+    get: {summary: 生成任务列表, responses: {'200': {description: Job[]}}}
+    post:
+      summary: 经明确授权创建任务
+      parameters: [{$ref: '#/components/parameters/localWrite'}]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              allOf:
+                - {$ref: '#/components/schemas/Consent'}
+                - type: object
+                  required: [providerId, request]
+                  properties:
+                    providerId: {type: string}
+                    request: {$ref: '#/components/schemas/Request'}
+      responses: {'200': {description: Job}, '400': {description: 校验失败}}
+  /jobs/{id}:
+    parameters: [{$ref: '#/components/parameters/id'}]
+    get: {summary: 获取任务, responses: {'200': {description: Job}, '404': {description: 不存在}}}
+  /jobs/{id}/stop:
+    parameters: [{$ref: '#/components/parameters/id'}, {$ref: '#/components/parameters/localWrite'}]
+    post: {summary: 取消尚未提交的任务或暂停已提交任务的本地查询, responses: {'200': {description: Job}, '400': {description: 状态不允许}}}
+  /jobs/{id}/resume:
+    parameters: [{$ref: '#/components/parameters/id'}, {$ref: '#/components/parameters/localWrite'}]
+    post: {summary: 恢复原供应商任务查询或下载，不重新收费提交, responses: {'200': {description: Job}, '400': {description: 状态不允许}}}
+  /jobs/{id}/retry:
+    parameters: [{$ref: '#/components/parameters/id'}, {$ref: '#/components/parameters/localWrite'}]
+    post:
+      summary: 重新授权创建新任务，未知提交需额外确认
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              allOf:
+                - {$ref: '#/components/schemas/Consent'}
+                - type: object
+                  properties: {confirmUnknown: {type: boolean}}
+      responses: {'200': {description: 新Job}, '400': {description: 授权或状态错误}}
+components:
+  parameters:
+    localWrite: {name: X-AIGC-Studio, in: header, required: true, schema: {type: string, const: '1'}}
+    id: {name: id, in: path, required: true, schema: {type: string}}
+  schemas:
+    Operation: {type: string, enum: [text_to_video, image_to_video, reference_to_video, image_generate, image_edit, face_swap]}
+    Consent:
+      type: object
+      properties:
+        confirmCharge: {type: boolean}
+        authorizedMedia: {type: boolean}
+        authorizedFaces: {type: boolean}
+    Request:
+      type: object
+      required: [operation, prompt]
+      properties:
+        operation: {$ref: '#/components/schemas/Operation'}
+        prompt: {type: string, maxLength: 20000}
+        duration: {type: integer, minimum: 0, maximum: 30}
+        ratio: {type: string}
+        resolution: {type: string}
+        media:
+          type: array
+          maxItems: 8
+          items:
+            type: object
+            required: [role]
+            properties:
+              role: {type: string, enum: [first_frame,last_frame,reference_image,reference_video,reference_audio,source_face,target_face,edit_image]}
+              assetId: {type: string}
+              url: {type: string, format: uri}
+            oneOf: [{required: [assetId]}, {required: [url]}]
+    ProviderInput:
+      type: object
+      required: [name,kind,model,enabled]
+      properties:
+        id: {type: string}
+        name: {type: string}
+        kind: {type: string}
+        baseUrl: {type: string}
+        model: {type: string}
+        enabled: {type: boolean}
+        apiKey: {type: string, writeOnly: true}
+        saveKey: {type: boolean}
