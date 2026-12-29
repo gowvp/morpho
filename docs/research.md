@@ -24,3 +24,9 @@
 3. 任务库：SQLite 保存请求快照、状态及外部 ID；queued → submitting → running → downloading → succeeded/failed/cancelled。异步轮询可恢复，避免重复收费，提交超时不假设失败后自动重发；重试显式、新任务可追溯；保存结果文件验证内容。密钥不出现在日志、URL、导出与前端 localStorage。
 4. 配置：本地 Wails bridge/Go 后端密钥安全存储、provider capability 和可测试 base URL；GoDDD Core 依赖 port/store，外部 adapter 实现；原生系统文件对话框和媒体预览，React/Vite8/Ant Design/React Query。按系统数据目录隔离素材与凭证。
 5. 无付费和公网依赖地端到端运行：示例模式必须清晰显示“演示，不是 AI 实际推理”，local fixture 返回素材检测与输出视频；至少逐供应商 httptest 校验实际 JSON/HTTP 路径/头、超时、空结果、错误、重启。真实账户生成列为尚未验证，严禁把本地 fixture 成功说成线上 API 或模型质量已验证。
+
+## 最接近目标的桌面参考
+
+[Flaq Open Media Creator](https://github.com/flaqai/open-ai-creator-desktop)（MIT，Tauri 2 + React）比完整电影剪辑工作站更贴近本次 V1：同一创作区切换模型和模式，有独立素材库、可恢复的任务、真实原生保存和日期归档。其历史任务恢复只查询原任务，落盘出错只重试下载；对用户付费和临时 URL 很有价值。建议重点借鉴这种产品结构，而不是首先做无限画布。
+
+[Open Video Studio AI](https://github.com/acid1030/open-video-studio-ai) 是本地资产驱动的多阶段视频生产工具；其角色、场景、关键帧和分镜组织可作后续扩展。V1 不把剧本、配音、剪辑与发布混进最小的 AI 生成工作台。
