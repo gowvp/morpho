@@ -118,6 +118,11 @@ func (c *Core) SaveProvider(ctx context.Context, in ProviderInput) (ProviderView
 		return ProviderView{}, errors.New("更改供应商地址请新建配置，避免密钥发送至新地址")
 	}
 	p := Provider{ID: in.ID, Name: name, Kind: in.Kind, BaseURL: base, Model: model, Enabled: in.Enabled}
+	if checker, ok := a.(interface{ ValidateProvider(Provider) error }); ok {
+		if e := checker.ValidateProvider(p); e != nil {
+			return ProviderView{}, e
+		}
+	}
 	if in.APIKey != "" {
 		if e := c.keys.Put(ctx, p.ID, in.APIKey, in.SaveKey); e != nil {
 			return ProviderView{}, e
