@@ -35,5 +35,5 @@ export const isNative=()=>System.IsDesktop()
 export const nativeImport=()=>Call.ByName(binding+'ImportFiles') as Promise<Asset[]>
 export const saveAsset=async(asset:Asset)=>{if(isNative()){await Call.ByName(binding+'SaveAsset',asset.id);return}
  const a=document.createElement('a');a.href=assetURL(asset.id,true);a.download=asset.name;document.body.append(a);a.click();a.remove()}
-export const providerNames:Record<string,string>={mock:'本地演示',openai_images:'OpenAI / 兼容图像',openai_compatible_video:'自有兼容视频网关',wan:'阿里云万相 3.0',kling:'可灵 4.0',seedance:'火山引擎 Seedance'}
+export const providerNames:Record<string,string>={mock:'本地演示',openai_images:'OpenAI / 兼容图像',openai_compatible_video:'自有兼容视频网关',wan:'阿里云万相 3.0',kling:'可灵 4.0',seedance:'火山引擎 Seedance','facefusion-local':'FaceFusion 本地换脸'}
 export const bytesText=(n:number)=>n<1024?n+' B':n<1024*1024?(n/1024).toFixed(1)+' KB':(n/(1024*1024)).toFixed(1)+' MB'

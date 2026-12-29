@@ -8,9 +8,11 @@ import (
 	"github.com/ixugo/aigc-studio/internal/credential"
 	"github.com/ixugo/aigc-studio/internal/media"
 	"github.com/ixugo/aigc-studio/internal/provider"
+	"github.com/ixugo/aigc-studio/internal/provider/facefusion"
 	"os"
 	"path/filepath"
 	"sync"
+	"time"
 )
 
 func DefaultDataDir() (string, error) {
@@ -51,6 +53,13 @@ func Open(dataDir string) (*studio.Core, func(), error) {
 		"kling":                   provider.Kling{HTTP: http},
 		"wan":                     provider.Wan{HTTP: http},
 		"seedance":                provider.Seedance{HTTP: http},
+	}
+	if os.Getenv("AIGC_ENABLE_FACEFUSION") == "1" {
+		probe, cancel := context.WithTimeout(context.Background(), 12*time.Second)
+		if a, e := facefusion.New(probe); e == nil {
+			adapters["facefusion-local"] = a
+		}
+		cancel()
 	}
 	core := studio.New(db, blobs, credential.New(credential.System()), adapters)
 	ctx, cancel := context.WithCancel(context.Background())
