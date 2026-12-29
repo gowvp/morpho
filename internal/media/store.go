@@ -8,6 +8,7 @@ import (
 	"encoding/hex"
 	"errors"
 	"fmt"
+	_ "golang.org/x/image/webp"
 	"image"
 	_ "image/gif"
 	_ "image/jpeg"
@@ -193,14 +194,15 @@ func (s *Store) validate(path, mime string, n int64) error {
 	defer f.Close()
 	invalid := errors.New("素材内容不完整或格式无效")
 	switch mime {
-	case "image/png", "image/jpeg", "image/gif":
+	case "image/png", "image/jpeg", "image/gif", "image/webp":
 		cfg, _, e := image.DecodeConfig(f)
-		if e != nil || cfg.Width <= 0 || cfg.Height <= 0 || cfg.Width > 16384 || cfg.Height > 16384 {
+		if e != nil || cfg.Width <= 0 || cfg.Height <= 0 || int64(cfg.Width)*int64(cfg.Height) > 36_000_000 {
 			return invalid
 		}
-	case "image/webp":
-		var b [12]byte
-		if _, e = io.ReadFull(f, b[:]); e != nil || string(b[:4]) != "RIFF" || string(b[8:]) != "WEBP" || int64(binary.LittleEndian.Uint32(b[4:8]))+8 != n {
+		if _, e = f.Seek(0, io.SeekStart); e != nil {
+			return invalid
+		}
+		if _, _, e = image.Decode(f); e != nil {
 			return invalid
 		}
 	case "video/mp4", "video/quicktime":

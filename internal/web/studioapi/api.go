@@ -9,6 +9,7 @@ import (
 	"github.com/ixugo/goddd/pkg/web"
 	"io"
 	"mime"
+	"mime/multipart"
 	"net/http"
 	"net/url"
 	"strings"
@@ -136,7 +137,7 @@ func (a API) importAsset(c *gin.Context) {
 		return
 	}
 	defer p.Close()
-	asset, e := a.core.Import(c.Request.Context(), p.FileName(), p)
+	asset, e := a.core.Import(c.Request.Context(), p.FileName(), &singlePart{part: p, reader: r})
 	if e != nil {
 		web.Fail(c, safeError(e))
 		return
@@ -157,4 +158,30 @@ func (a API) asset(c *gin.Context) {
 	}
 	c.Header("Content-Disposition", mime.FormatMediaType(disposition, map[string]string{"filename": asset.Name}))
 	http.ServeContent(c.Writer, c.Request, asset.Name, asset.CreatedAt, r)
+}
+
+// Validate the entire multipart envelope before the blob store commits a file.
+// Core reads through EOF; another part or malformed trailer is an error.
+type singlePart struct {
+	part   *multipart.Part
+	reader *multipart.Reader
+	done   bool
+}
+
+func (r *singlePart) Read(p []byte) (int, error) {
+	if r.done {
+		return 0, io.EOF
+	}
+	n, e := r.part.Read(p)
+	if e == io.EOF {
+		r.done = true
+		next, ne := r.reader.NextPart()
+		if next != nil {
+			_ = next.Close()
+		}
+		if ne != io.EOF {
+			return n, errors.New("每次请求只接受一个文件")
+		}
+	}
+	return n, e
 }
