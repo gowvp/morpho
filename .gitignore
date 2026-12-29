@@ -44,3 +44,10 @@ CLAUDE.local.md
 *.mp4
 *.mp3
 **/.DS_Store
+
+# Desktop frontend and local build artifacts
+/web/node_modules/
+/web/dist/*
+!/web/dist/.gitkeep
+/build/
+/local-data/
