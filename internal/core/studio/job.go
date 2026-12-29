@@ -151,6 +151,11 @@ func (c *Core) acceptTask(ctx context.Context, p Provider, a Adapter, key string
 		j.NextCheckAt = time.Now().Add(2 * time.Second)
 		_, e := c.transition(ctx, j, old)
 		return e
+	case "unknown":
+		j.State = Unknown
+		j.Error = "原任务结果已无法查询，不自动重新生成"
+		_, e := c.transition(ctx, j, old)
+		return e
 	case "failed":
 		return c.fail(ctx, j, safe(t.Error, "供应商生成失败"))
 	case "succeeded":

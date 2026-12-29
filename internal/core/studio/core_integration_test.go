@@ -268,3 +268,40 @@ func TestRejectMissingFaceConsentAndWrongTypeOutput(t *testing.T) {
 		t.Fatal("image mislabelled video")
 	}
 }
+
+func TestKlingActualInputPreflightFailsWithoutSubmission(t *testing.T) {
+	r := openRig(t, t.TempDir(), map[string]studio.Adapter{"mock": provider.Demo{}, "kling": provider.Kling{HTTP: provider.NewHTTP()}})
+	defer r.close()
+	p, e := r.core.SaveProvider(t.Context(), studio.ProviderInput{Name: "Kling fixture", Kind: "kling", BaseURL: "https://fixture.invalid", Model: "kling-4.0", APIKey: "synthetic", Enabled: true})
+	if e != nil {
+		t.Fatal(e)
+	}
+	// Accurate PNG dimensions 480x270; Kling requires both sides >=300 pixels.
+	a, e := r.core.Import(t.Context(), "too-short.png", bytes.NewReader(fixture(t, "png")))
+	if e != nil {
+		t.Fatal(e)
+	}
+	j := newJob(t, r, p.ID, studio.ImageToVideo, studio.MediaRef{Role: "first_frame", AssetID: a.ID})
+	step(t, r)
+	j = get(t, r, j.ID)
+	if j.State != studio.Failed || j.ExternalID != "" || j.Error != "请求参数不合法" {
+		t.Fatalf("expected local preflight failure, not unknown submission: %+v", j)
+	}
+}
+func TestProviderExpiredIsUnknownAndRequiresExplicitNewCharge(t *testing.T) {
+	f := &fakeAdapter{submitTask: studio.Task{ID: "known", Status: "running"}, pollTask: studio.Task{ID: "known", Status: "unknown"}}
+	r := openRig(t, t.TempDir(), map[string]studio.Adapter{"mock": provider.Demo{}, "fake": f})
+	defer r.close()
+	p := saveTestProvider(t, r)
+	j := newJob(t, r, p.ID, studio.TextToVideo)
+	step(t, r)
+	due(t, r, j.ID)
+	step(t, r)
+	j = get(t, r, j.ID)
+	if j.State != studio.Unknown || j.ExternalID != "known" || f.submits != 1 {
+		t.Fatal(j)
+	}
+	if _, e := r.core.RetryJob(t.Context(), j.ID, studio.RetryInput{ConfirmCharge: true}); e == nil {
+		t.Fatal("unknown status must also confirm prior charge")
+	}
+}

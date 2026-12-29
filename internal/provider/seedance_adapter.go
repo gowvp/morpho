@@ -52,7 +52,13 @@ func (Seedance) Validate(r studio.ProviderRequest) error {
 	if strings.TrimSpace(r.Model) == "" {
 		return errors.New("请配置模型或Endpoint ID")
 	}
-	return nil
+	// Metadata-only checks run at enqueue; bytes are checked before the durable submitting transition.
+	for _, m := range r.Media {
+		if m.URL == "" && len(m.Bytes) == 0 {
+			return nil
+		}
+	}
+	return seedance.ValidateRequest(seedanceRequest(r))
 }
 func seedanceOp(op studio.Operation) seedance.Operation {
 	switch op {
@@ -72,11 +78,7 @@ func (a Seedance) Submit(ctx context.Context, p studio.Provider, key string, r s
 	if e != nil {
 		return studio.Task{}, &studio.SubmitError{Message: "Seedance配置无效", Definite: true}
 	}
-	audio := false
-	req := seedance.Request{Model: p.Model, Operation: seedanceOp(r.Request.Operation), Prompt: r.Request.Prompt, Duration: r.Request.Duration, Resolution: r.Request.Resolution, AspectRatio: r.Request.Ratio, Audio: &audio}
-	for _, m := range r.Media {
-		req.References = append(req.References, seedance.Reference{Kind: m.Role, Image: m.Bytes, URL: m.URL})
-	}
+	req := seedanceRequest(r)
 	t, e := c.Create(ctx, key, req)
 	return seedanceTask(t), e
 }
@@ -90,11 +92,22 @@ func (a Seedance) Poll(ctx context.Context, p studio.Provider, key, id string, o
 }
 func seedanceTask(t seedance.Task) studio.Task {
 	state := t.State
-	if state == "cancelled" || state == "expired" {
+	if state == "cancelled" {
 		state = "failed"
+	} else if state == "expired" {
+		state = "unknown"
 	}
 	return studio.Task{ID: t.ID, Status: state, URL: t.OutputURL, Error: t.Error}
 }
 func (a Seedance) Download(ctx context.Context, p studio.Provider, key, raw string) (io.ReadCloser, error) {
 	return download(ctx, a.HTTP, raw, "")
+}
+
+func seedanceRequest(r studio.ProviderRequest) seedance.Request {
+	audio := false
+	req := seedance.Request{Model: r.Model, Operation: seedanceOp(r.Request.Operation), Prompt: r.Request.Prompt, Duration: r.Request.Duration, Resolution: r.Request.Resolution, AspectRatio: r.Request.Ratio, Audio: &audio}
+	for _, m := range r.Media {
+		req.References = append(req.References, seedance.Reference{Kind: m.Role, Image: m.Bytes, URL: m.URL})
+	}
+	return req
 }

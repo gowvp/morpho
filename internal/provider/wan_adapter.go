@@ -48,7 +48,13 @@ func (Wan) Validate(r studio.ProviderRequest) error {
 	if r.Request.Operation == studio.ImageToVideo && (first != 1 || last > 1) {
 		return errors.New("需要一张首帧图片，尾帧可选")
 	}
-	return nil
+	// Metadata-only checks run at enqueue; bytes are checked before the durable submitting transition.
+	for _, m := range r.Media {
+		if m.URL == "" && len(m.Bytes) == 0 {
+			return nil
+		}
+	}
+	return wan.ValidateRequest(wanRequest(r))
 }
 func wanOp(op studio.Operation) wan.Operation {
 	switch op {
@@ -68,11 +74,7 @@ func (a Wan) Submit(ctx context.Context, p studio.Provider, key string, r studio
 	if e != nil {
 		return studio.Task{}, &studio.SubmitError{Message: "万相配置无效", Definite: true}
 	}
-	audio := false
-	req := wan.Request{Model: p.Model, Operation: wanOp(r.Request.Operation), Prompt: r.Request.Prompt, Duration: r.Request.Duration, Resolution: r.Request.Resolution, AspectRatio: r.Request.Ratio, Audio: &audio}
-	for _, m := range r.Media {
-		req.References = append(req.References, wan.Reference{Kind: m.Role, Image: m.Bytes, URL: m.URL})
-	}
+	req := wanRequest(r)
 	t, e := c.Create(ctx, key, req)
 	return wanTask(t), e
 }
@@ -86,11 +88,20 @@ func (a Wan) Poll(ctx context.Context, p studio.Provider, key, id string, op stu
 }
 func wanTask(t wan.Task) studio.Task {
 	state := t.State
-	if state == "cancelled" || state == "unknown" {
+	if state == "cancelled" {
 		state = "failed"
 	}
 	return studio.Task{ID: t.ID, Status: state, URL: t.OutputURL, Error: t.Error}
 }
 func (a Wan) Download(ctx context.Context, p studio.Provider, key, raw string) (io.ReadCloser, error) {
 	return download(ctx, a.HTTP, raw, "")
+}
+
+func wanRequest(r studio.ProviderRequest) wan.Request {
+	audio := false
+	req := wan.Request{Model: r.Model, Operation: wanOp(r.Request.Operation), Prompt: r.Request.Prompt, Duration: r.Request.Duration, Resolution: r.Request.Resolution, AspectRatio: r.Request.Ratio, Audio: &audio}
+	for _, m := range r.Media {
+		req.References = append(req.References, wan.Reference{Kind: m.Role, Image: m.Bytes, URL: m.URL})
+	}
+	return req
 }

@@ -41,7 +41,13 @@ func (Kling) Validate(r studio.ProviderRequest) error {
 			return errors.New("上传图片须为PNG或JPEG")
 		}
 	}
-	return nil
+	// Metadata-only checks run at enqueue; bytes are checked before the durable submitting transition.
+	for _, m := range r.Media {
+		if m.URL == "" && len(m.Bytes) == 0 {
+			return nil
+		}
+	}
+	return kling.ValidateRequest(klingRequest(r))
 }
 func klingOp(op studio.Operation) kling.Operation {
 	switch op {
@@ -61,17 +67,7 @@ func (a Kling) Submit(ctx context.Context, p studio.Provider, key string, r stud
 	if e != nil {
 		return studio.Task{}, &studio.SubmitError{Message: "可灵配置无效", Definite: true}
 	}
-	req := kling.Request{Operation: klingOp(r.Request.Operation), Prompt: r.Request.Prompt, Duration: r.Request.Duration, AspectRatio: r.Request.Ratio, Resolution: r.Request.Resolution, Audio: ""}
-	for _, m := range r.Media {
-		kind := m.Role
-		switch kind {
-		case "reference_image":
-			kind = "refer_image"
-		case "reference_video":
-			kind = "feature_video"
-		}
-		req.References = append(req.References, kling.Reference{Kind: kind, Image: m.Bytes, URL: m.URL})
-	}
+	req := klingRequest(r)
 	t, e := c.Create(ctx, key, req)
 	if e != nil {
 		return studio.Task{}, e
@@ -91,4 +87,19 @@ func klingTask(t kling.Task) studio.Task {
 }
 func (a Kling) Download(ctx context.Context, p studio.Provider, key, raw string) (io.ReadCloser, error) {
 	return download(ctx, a.HTTP, raw, "")
+}
+
+func klingRequest(r studio.ProviderRequest) kling.Request {
+	req := kling.Request{Operation: klingOp(r.Request.Operation), Prompt: r.Request.Prompt, Duration: r.Request.Duration, AspectRatio: r.Request.Ratio, Resolution: r.Request.Resolution, Audio: ""}
+	for _, m := range r.Media {
+		kind := m.Role
+		switch kind {
+		case "reference_image":
+			kind = "refer_image"
+		case "reference_video":
+			kind = "feature_video"
+		}
+		req.References = append(req.References, kling.Reference{Kind: kind, Image: m.Bytes, URL: m.URL})
+	}
+	return req
 }
