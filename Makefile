@@ -227,3 +227,8 @@ PRODUCTION_HOST = remoteHost
 release/push:
 	@scp build/linux_amd64/bin $(PRODUCTION_HOST):/home/app/$(MODULE_NAME)
 	@echo "push Successed"
+
+## desktop: 构建当前系统 AIGC Studio 原生桌面应用
+.PHONY: desktop
+desktop:
+	GOEXPERIMENT= ./cmd/aigc-desktop/build.sh
