@@ -50,6 +50,7 @@ func Open(dataDir string) (*studio.Core, func(), error) {
 		"openai_compatible_video": provider.CompatibleVideo{HTTP: http},
 		"kling":                   provider.Kling{HTTP: http},
 		"wan":                     provider.Wan{HTTP: http},
+		"seedance":                provider.Seedance{HTTP: http},
 	}
 	core := studio.New(db, blobs, credential.New(credential.System()), adapters)
 	ctx, cancel := context.WithCancel(context.Background())

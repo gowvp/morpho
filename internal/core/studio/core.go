@@ -204,7 +204,7 @@ func (c *Core) validate(ctx context.Context, p Provider, r Request) error {
 	if r.Duration < 0 || r.Duration > 30 {
 		return errors.New("时长无效")
 	}
-	if r.Ratio != "" && !slices.Contains([]string{"16:9", "9:16", "1:1", "4:3", "3:4", "21:9"}, r.Ratio) {
+	if r.Ratio != "" && !slices.Contains([]string{"16:9", "9:16", "1:1", "4:3", "3:4", "21:9", "adaptive"}, r.Ratio) {
 		return errors.New("画面比例无效")
 	}
 	localCount := 0
