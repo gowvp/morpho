@@ -17,20 +17,20 @@ import (
 type Images struct{ HTTP *http.Client }
 
 func (Images) Operations() []studio.Operation {
-	return []studio.Operation{studio.ImageGenerate, studio.ImageEdit}
+	return []studio.Operation{studio.ImageGenerate, studio.ImageEdit, studio.FaceSwap}
 }
 func (Images) RequiresKey() bool      { return true }
 func (Images) DefaultBaseURL() string { return "https://api.openai.com/v1" }
 func (Images) Validate(r studio.ProviderRequest) error {
-	if !slices.Contains([]studio.Operation{studio.ImageGenerate, studio.ImageEdit}, r.Request.Operation) {
+	if !slices.Contains([]studio.Operation{studio.ImageGenerate, studio.ImageEdit, studio.FaceSwap}, r.Request.Operation) {
 		return errors.New("当前图像接口不支持该操作")
 	}
-	if r.Request.Operation == studio.ImageEdit {
+	if r.Request.Operation == studio.ImageEdit || r.Request.Operation == studio.FaceSwap {
 		if len(r.Media) == 0 || len(r.Media) > 8 {
 			return errors.New("请选择要编辑的图片")
 		}
 		for _, m := range r.Media {
-			if m.URL != "" || !slices.Contains([]string{"image/png", "image/jpeg", "image/webp"}, m.MIME) || m.Role != "edit_image" {
+			if m.URL != "" || !slices.Contains([]string{"image/png", "image/jpeg", "image/webp"}, m.MIME) || (r.Request.Operation == studio.ImageEdit && m.Role != "edit_image") || (r.Request.Operation == studio.FaceSwap && !slices.Contains([]string{"source_face", "target_face"}, m.Role)) {
 				return errors.New("图像编辑仅接收本地PNG/JPEG/WebP图片")
 			}
 		}
@@ -64,7 +64,11 @@ func (a Images) Submit(ctx context.Context, p studio.Provider, key string, r stu
 			ext := strings.TrimPrefix(m.MIME, "image/")
 			imgs = append(imgs, openai.File(bytes.NewReader(m.Bytes), "input."+ext, m.MIME))
 		}
-		res, err = cli.Images.Edit(ctx, openai.ImageEditParams{Prompt: r.Request.Prompt, Model: openai.ImageModel(p.Model), Image: openai.ImageEditParamsImageUnion{OfFileArray: imgs}, Size: openai.ImageEditParamsSize(size), N: openai.Int(1)})
+		prompt := r.Request.Prompt
+		if r.Request.Operation == studio.FaceSwap {
+			prompt = "Use the first authorized image as the facial identity reference. Edit the second authorized image, preserving its scene, pose and composition except the face. " + prompt
+		}
+		res, err = cli.Images.Edit(ctx, openai.ImageEditParams{Prompt: prompt, Model: openai.ImageModel(p.Model), Image: openai.ImageEditParamsImageUnion{OfFileArray: imgs}, Size: openai.ImageEditParamsSize(size), N: openai.Int(1)})
 	}
 	if err != nil {
 		if x, ok := errors.AsType[*openai.Error](err); ok {
