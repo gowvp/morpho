@@ -37,3 +37,19 @@ PG506 当前采用 Go 1.27+、Wails 3.2.0、Node.js 22+ 和 Yarn Classic。构�
 实际合成 PNG 导入、MIME 正确、伪 PNG 被拒、SQLite 重启、导出字节校验、符号链接与应用目录写入拒绝；真实 API 对 wails://wails 和 WebView2 常用 http://wails.localhost 模拟请求格式通过 multipart，Range206 和下载验证，拒绝跨源与无本地授权头的写请求。这里验证的是 HTTP 适配契约，尚不代表原生 WebView 会发出完全相同的头。系统选择器在测试中替换为固定路径 fixture，未在不知情情况下访问用户真实文件。
 
 没有使用真实供应商密钥、私人人脸或收费调用。原生系统对话框交互和目标平台安装运行须实际窗口验收；不能用 Browser/Go 单测冒充。
+
+## Wails IPC 真实浏览器集成回归
+
+使用官方 Wails server tag 的独立测试入口，不改变生产宿主的行为。运行前已安装真实前端依赖、构建 web/dist，macOS 上配置本机 Chromium：
+
+    go build -tags server -o /tmp/aigc-wails-fixture ./cmd/aigc-desktop/smoke
+    evidence="$(mktemp -d)"
+    /tmp/aigc-wails-fixture -ready "$evidence/ready.json" &
+    fixture_pid=$!
+    trap 'kill -INT "$fixture_pid" 2>/dev/null || true' EXIT
+    while [ ! -s "$evidence/ready.json" ]; do sleep 0.2; done
+    AIGC_FIXTURE_READY="$evidence/ready.json" AIGC_EVIDENCE="$evidence" node cmd/aigc-desktop/smoke/browser.mjs
+
+它使用独立临时库、合成 PNG、固定选择器、127.0.0.1 随机端口与每次随机的 fixture secret。并不对外开放原生产品监听。Chrome 也禁止访问外部资源。必要时指定 AIGC_NODE_MODULES、CHROME_PATH。证明真实同源 Wails IPC、导入、下载、Range API 和生命周期绑定限制，而不是原生系统选择框。
+
+本次实际回归和 PG 原生后台启动的限制见 [桌面实测记录](evidence/desktop/README.md)。系统选择器、正常已解锁会话的原生运行，以及 Windows/Linux 实际桌面验收仍需要单独验证。
