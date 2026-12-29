@@ -13,7 +13,7 @@
 
 固定脚本在独立 0700 临时目录启动 `-tags e2e` 测试入口，随机 loopback 端口；测试过程禁止外部浏览器请求。不会安装浏览器；默认使用本机 Google Chrome，其他电脑可明确设 `CHROME_PATH`。结束后销毁测试实例和临时素材目录；截图保存至 docs/evidence（覆盖同名测试截图）。
 
-两次真实完整回归通过：
+多次真实完整回归通过（包含最终产品代码及前端修正）：
 - PNG 实际导入并在素材库选择，图生视频确认素材授权后创建真实本地任务。
 - Chrome 解码固定合成 H.264 MP4，480×270、3s，实际播放时间 >0；Range 响应206，用户下载实际179,743字节，SHA256 `76a1fa62ba42e08dd4ecd83ee02ab7da03da594c82f2fc0fb58a76ca47aab6f0` 与本地记录一致。
 - 换脸页分别确认两方素材授权，未同意前无法提交；本地演示输出标记为演示，不运行真正换脸/模型。
@@ -38,3 +38,13 @@ GOEXPERIMENT= GOTOOLCHAIN=go1.27.3 go test -race -count=1 ./internal/core/studio
 ## 范围
 
 该版本是本地技术闭环，不代表第三方账户/模型生成质量已经在线验收。实际付费请求、在线任务恢复、真实用户授权换脸、实际 macOS Keychain 持久认证对话及 Windows/Linux 原生窗口/发布仍待用户自愿配置正式账号与设备后验收。macOS ad-hoc 签名，不公证，不公开发布。
+
+## 独立 UI 复验及最终本地包
+
+另一独立 Chrome 浏览器和隔离数据库实际验证真实 PNG+MP4 拖放、参考素材、暂停/恢复同一任务ID、MP4真实播放和保存。发现三项实际 UI 缺陷（暂停漏统计、视频引用图标撑宽、必需素材缺失可点击生成），已修复并对精确前端复测通过，390px 设置重新排列不截断。证据见 [独立验收](evidence/independent/README.md)。
+
+最终 PG506 macOS ARM64 本地包（产品源 `64237ef`，Go 1.27.3、Wails v3.2.0）：
+- `build/desktop/darwin-arm64/AIGC Studio.app`，约46MiB，ad-hoc 代码签名 deep/strict 校验成功，Mach-O arm64。
+- 可执行 SHA256 `e0d28f773f13e99800bac5e9e48c5a4ce05962897cdf40e810aeee8c1d6067d5`。
+- 内嵌 index SHA256 `671f43bea9ef898ed6f463121935826177f51ed75a025d300daf55036e6c893e`、CSS `5c79eff0a49fc350920e717686f4a05a4b3c4a197761818f709ac6806d06af92`、JS `d6479606311aaf2bbe63b67b55b17deceda407692a8e2c0cb93cdefaf7d6e947`。
+- 最终源码 Go race 和 vet 通过，最终真实 Chrome 全流程通过。Wails 原生 macOS 窗口尚未实际完成可视化验收（设备锁屏/后台窗口黑色）；不借此宣称旧系统兼容或实际云模型可用。
