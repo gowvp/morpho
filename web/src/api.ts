@@ -1,4 +1,4 @@
-import { Call } from '@wailsio/runtime'
+import { Call, System } from '@wailsio/runtime'
 export type Operation='text_to_video'|'image_to_video'|'reference_to_video'|'image_generate'|'image_edit'|'face_swap'
 export const opLabels:Record<Operation,string>={text_to_video:'文生视频',image_to_video:'图生视频',reference_to_video:'参考视频',image_generate:'文生图片',image_edit:'图片编辑',face_swap:'AI 参照换脸'}
 export const statusLabels:Record<string,string>={queued:'排队中',submitting:'提交中',running:'生成中',downloading:'下载中',succeeded:'已完成',failed:'失败',unknown_submission:'提交结果未知',download_failed:'下载失败',paused:'已暂停查询',cancelled:'已取消'}
@@ -31,7 +31,7 @@ export const api={
 }
 export const assetURL=(id:string,download=false)=>'/api/v1/assets/'+encodeURIComponent(id)+'/content'+(download?'?download=1':'')
 const binding='github.com/ixugo/aigc-studio/internal/desktop.Service.'
-export const isNative=()=>!!(window as Window & {_wails?:unknown})._wails||window.location.hostname==='wails.localhost'
+export const isNative=()=>System.IsDesktop()
 export const nativeImport=()=>Call.ByName(binding+'ImportFiles') as Promise<Asset[]>
 export const saveAsset=async(asset:Asset)=>{if(isNative()){await Call.ByName(binding+'SaveAsset',asset.id);return}
  const a=document.createElement('a');a.href=assetURL(asset.id,true);a.download=asset.name;document.body.append(a);a.click();a.remove()}

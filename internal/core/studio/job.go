@@ -222,6 +222,10 @@ func (c *Core) finish(ctx context.Context, j Job, r io.Reader) error {
 	if e != nil {
 		return e
 	}
+	if strings.Contains(string(j.Request.Operation), "_video") && !strings.HasPrefix(asset.MIME, "video/") || !strings.Contains(string(j.Request.Operation), "_video") && !strings.HasPrefix(asset.MIME, "image/") {
+		_ = c.blobs.Remove(ctx, asset)
+		return errors.New("供应商输出媒体类型与请求不符")
+	}
 	old := j.Revision
 	j.Revision++
 	j.State = Succeeded
