@@ -158,3 +158,12 @@ func TestSeedanceInputAndErrors(t *testing.T) {
 		})
 	}
 }
+
+func TestOfficialVersionedModelNameCapability(t *testing.T) {
+	// Official examples use hyphenated model names, not the marketing 2.5 label.
+	r := Request{Model: "doubao-seedance-2-5-260628", Operation: ReferenceToVideo, Prompt: "p", Duration: 20, Resolution: "1080p", References: []Reference{{Kind: "reference_video", URL: "https://example.invalid/clip.mp4"}}}
+	b, e := makeBody(r)
+	if e != nil || b.OmniType != "reference" {
+		t.Fatalf("official named model capability not inferred: %v", e)
+	}
+}

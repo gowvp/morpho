@@ -127,17 +127,22 @@ type capability struct {
 	advanced                            bool
 }
 
+var versionedModelName = regexp.MustCompile(`^(?:doubao-)?seedance-(2)[.-]([056])(?:-(flash|fast|mini))?(?:-[0-9]{6,8})?$`)
+
 func caps(model, profile string) (capability, error) {
-	if profile == "" {
-		// Derive only from documented model family names. Opaque endpoint IDs use
-		// a conservative baseline unless the user explicitly configures profile.
-		for _, p := range []string{"2.6-flash", "2.5-flash", "2.0-fast", "2.0-mini", "2.6", "2.5", "2.0"} {
-			if strings.Contains(strings.ToLower(model), "seedance-"+p) {
-				profile = p
-				break
-			}
+	// Official dated model names use "2-5" (e.g. doubao-seedance-2-5-260628)
+	// while documentation uses "2.5". Opaque endpoint IDs remain conservative.
+	if known := versionedModelName.FindStringSubmatch(strings.ToLower(model)); known != nil {
+		inferred := known[1] + "." + known[2]
+		if known[3] != "" {
+			inferred += "-" + known[3]
 		}
+		if profile != "" && profile != inferred {
+			return capability{}, errors.New("Seedance 模型与能力配置不一致")
+		}
+		profile = inferred
 	}
+
 	switch profile {
 	case "2.6":
 		return capability{30, 30, 10, 10, []string{"720p", "1080p", "4k"}, true}, nil
