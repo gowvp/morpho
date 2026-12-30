@@ -2,8 +2,8 @@ package studioapi_test
 
 import (
 	"bytes"
-	"github.com/ixugo/aigc-studio/internal/bootstrap"
-	"github.com/ixugo/aigc-studio/internal/web/studioapi"
+	"github.com/gowvp/morpho/internal/bootstrap"
+	"github.com/gowvp/morpho/internal/web/studioapi"
 	"io"
 	"mime/multipart"
 	"net/http"
@@ -32,7 +32,7 @@ func TestActualAPIRejectsMultipleFilesAndDuplicateJSON(t *testing.T) {
 	}
 	m.Close()
 	req, _ := http.NewRequest("POST", s.URL+"/api/v1/assets", &b)
-	req.Header.Set("X-AIGC-Studio", "1")
+	req.Header.Set("X-Morpho", "1")
 	req.Header.Set("Content-Type", m.FormDataContentType())
 	res, e := s.Client().Do(req)
 	if e != nil {
@@ -47,7 +47,7 @@ func TestActualAPIRejectsMultipleFilesAndDuplicateJSON(t *testing.T) {
 		t.Fatal("partial file persisted", assets, e)
 	}
 	req, _ = http.NewRequest("POST", s.URL+"/api/v1/jobs", bytes.NewBufferString(`{"providerId":"demo","providerId":"demo","request":{"operation":"text_to_video","prompt":"fixture"}}`))
-	req.Header.Set("X-AIGC-Studio", "1")
+	req.Header.Set("X-Morpho", "1")
 	req.Header.Set("Content-Type", "application/json")
 	res, e = s.Client().Do(req)
 	if e != nil {
@@ -76,7 +76,7 @@ func TestLocalProviderSettingsRedactKeyAndInstanceLock(t *testing.T) {
 	s := httptest.NewServer(studioapi.New(c))
 	defer s.Close()
 	req, _ := http.NewRequest("POST", s.URL+"/api/v1/providers", bytes.NewBufferString(`{"name":"fixture","kind":"openai_images","baseUrl":"https://api.openai.com/v1","model":"gpt-image-2.6-flare","apiKey":"FIXTURE_SECRET_123","saveKey":false,"enabled":true}`))
-	req.Header.Set("X-AIGC-Studio", "1")
+	req.Header.Set("X-Morpho", "1")
 	req.Header.Set("Content-Type", "application/json")
 	res, e := s.Client().Do(req)
 	if e != nil {

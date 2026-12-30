@@ -4,7 +4,7 @@ import (
 	"encoding/json/v2"
 	"errors"
 	"github.com/gin-gonic/gin"
-	"github.com/ixugo/aigc-studio/internal/core/studio"
+	"github.com/gowvp/morpho/internal/core/studio"
 	"github.com/ixugo/goddd/pkg/reason"
 	"github.com/ixugo/goddd/pkg/web"
 	"io"
@@ -38,7 +38,7 @@ func New(core *studio.Core) http.Handler {
 			c.AbortWithStatusJSON(403, gin.H{"msg": "拒绝跨站请求"})
 			return
 		}
-		if c.Request.Method != "GET" && c.Request.Method != "HEAD" && c.GetHeader("X-AIGC-Studio") != "1" {
+		if c.Request.Method != "GET" && c.Request.Method != "HEAD" && c.GetHeader("X-Morpho") != "1" {
 			c.AbortWithStatusJSON(403, gin.H{"msg": "缺少本地操作授权头"})
 			return
 		}

@@ -3,7 +3,7 @@ import assert from 'node:assert/strict'
 import { readFile, mkdir } from 'node:fs/promises'
 import { createHash } from 'node:crypto'
 import {resolve} from 'node:path'
-const base=process.env.AIGC_TEST_URL
+const base=process.env.MORPHO_TEST_URL
 if(!base?.startsWith('http://127.0.0.1:'))throw new Error('requires isolated loopback test server')
 const out=resolve('../docs/evidence');await mkdir(out,{recursive:true})
 const b=await chromium.launch({headless:true,executablePath:process.env.CHROME_PATH||'/Applications/Google Chrome.app/Contents/MacOS/Google Chrome'})
@@ -12,7 +12,7 @@ const page=await context.newPage()
 const pageErrors=[];page.on('pageerror',e=>pageErrors.push(e.message))
 const external=[];await page.route('**/*',r=>{if(r.request().url().startsWith(base)||r.request().url().startsWith('data:'))return r.continue(); external.push(r.request().url());return r.abort()})
 async function shot(name){await page.screenshot({path:resolve(out,name+'.png'),fullPage:true})}
-const headers={'X-AIGC-Studio':'1','Content-Type':'application/json'}
+const headers={'X-Morpho':'1','Content-Type':'application/json'}
 try{
  await page.goto(base);await page.getByText('本地演示 · 输出固定测试素材，不调用 AI').waitFor()
  await shot('01-workspace')

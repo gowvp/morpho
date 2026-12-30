@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 set -euo pipefail
 root="$(cd "$(dirname "$0")/../.." && pwd)"
-temp="$(mktemp -d "${TMPDIR:-/tmp}/aigc-web-e2e.XXXXXX")"
+temp="$(mktemp -d "${TMPDIR:-/tmp}/morpho-web-e2e.XXXXXX")"
 pid=''
 cleanup() { if [[ -n "$pid" ]]; then kill -INT "$pid" 2>/dev/null || true; wait "$pid" 2>/dev/null || true; fi; rm -rf -- "$temp"; }
 trap cleanup EXIT
@@ -18,4 +18,4 @@ for ((i=0; i<100; i++)); do
 done
 [[ "$addr" == 127.0.0.1:* ]] || { cat "$temp/server.log"; exit 1; }
 cd "$root/web"
-AIGC_TEST_URL="http://$addr" node tests/browser.mjs
+MORPHO_TEST_URL="http://$addr" node tests/browser.mjs

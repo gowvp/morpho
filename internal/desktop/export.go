@@ -11,7 +11,7 @@ import (
 	"strings"
 	"uuid"
 
-	"github.com/ixugo/aigc-studio/internal/core/studio"
+	"github.com/gowvp/morpho/internal/core/studio"
 )
 
 type contextReader struct {
@@ -70,7 +70,7 @@ func exportAsset(ctx context.Context, dataDir, destination string, asset studio.
 	if before != nil && !before.Mode().IsRegular() {
 		return errors.New("不能覆盖目录、设备或符号链接")
 	}
-	temp := ".aigc-export-" + uuid.New().String() + ".tmp"
+	temp := ".morpho-export-" + uuid.New().String() + ".tmp"
 	out, err := root.OpenFile(temp, os.O_CREATE|os.O_EXCL|os.O_WRONLY, 0600)
 	if err != nil {
 		return errors.New("无法新建导出文件")

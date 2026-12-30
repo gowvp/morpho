@@ -12,7 +12,7 @@ export type NewProvider={id?:string;name:string;kind:string;baseUrl:string;model
 export type Consent={confirmCharge:boolean;authorizedMedia:boolean;authorizedFaces:boolean;confirmUnknown?:boolean}
 async function req<T>(path:string,method='GET',data?:unknown):Promise<T>{
  const headers:Record<string,string>={}
- if(method!=='GET'){headers['X-AIGC-Studio']='1';if(!(data instanceof FormData))headers['Content-Type']='application/json'}
+ if(method!=='GET'){headers['X-Morpho']='1';if(!(data instanceof FormData))headers['Content-Type']='application/json'}
  const response=await fetch('/api/v1'+path,{method,headers,body:data instanceof FormData?data:data===undefined?undefined:JSON.stringify(data)})
  if(!response.ok){let msg='操作失败（'+response.status+'）';try{const j=await response.json();if(j.msg)msg=j.msg}catch{/* no raw provider data */}throw new Error(msg)}
  return response.json() as Promise<T>
@@ -30,7 +30,7 @@ export const api={
  import:async(file:File)=>{const f=new FormData();f.append('file',file);return req<Asset>('/assets','POST',f)}
 }
 export const assetURL=(id:string,download=false)=>'/api/v1/assets/'+encodeURIComponent(id)+'/content'+(download?'?download=1':'')
-const binding='github.com/ixugo/aigc-studio/internal/desktop.Service.'
+const binding='github.com/gowvp/morpho/internal/desktop.Service.'
 export const isNative=()=>System.IsDesktop()
 export const nativeImport=()=>Call.ByName(binding+'ImportFiles') as Promise<Asset[]>
 export const saveAsset=async(asset:Asset)=>{if(isNative()){await Call.ByName(binding+'SaveAsset',asset.id);return}

@@ -9,9 +9,9 @@ import (
 	"path/filepath"
 	"testing"
 
-	"github.com/ixugo/aigc-studio/internal/core/studio"
-	"github.com/ixugo/aigc-studio/internal/core/studio/stores/studiodb"
-	"github.com/ixugo/aigc-studio/internal/media"
+	"github.com/gowvp/morpho/internal/core/studio"
+	"github.com/gowvp/morpho/internal/core/studio/stores/studiodb"
+	"github.com/gowvp/morpho/internal/media"
 )
 
 func openTestCore(t *testing.T, dataDir string) (*studio.Core, func()) {

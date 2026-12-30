@@ -5,7 +5,7 @@ import (
 	"context"
 	"encoding/base64"
 	"errors"
-	"github.com/ixugo/aigc-studio/internal/core/studio"
+	"github.com/gowvp/morpho/internal/core/studio"
 	"github.com/openai/openai-go/v4"
 	"github.com/openai/openai-go/v4/option"
 	"io"

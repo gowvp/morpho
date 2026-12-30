@@ -13,7 +13,7 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/ixugo/aigc-studio/internal/core/studio"
+	"github.com/gowvp/morpho/internal/core/studio"
 )
 
 const syntheticID = "e849c69d-74be-48ef-aaa7-4fed7a663dd1"

@@ -19,7 +19,7 @@ import (
 	"sync"
 	"time"
 
-	"github.com/ixugo/aigc-studio/internal/core/studio"
+	"github.com/gowvp/morpho/internal/core/studio"
 )
 
 const maxImage = 32 << 20
@@ -47,7 +47,7 @@ func New(ctx context.Context) (*Adapter, error) {
 	if e != nil {
 		return nil, errors.New("FaceFusion 路径无效")
 	}
-	dir, e := os.MkdirTemp("", "aigc-facefusion-probe-")
+	dir, e := os.MkdirTemp("", "morpho-facefusion-probe-")
 	if e != nil {
 		return nil, errors.New("FaceFusion 临时目录创建失败")
 	}
@@ -166,7 +166,7 @@ func (a *Adapter) Submit(ctx context.Context, p studio.Provider, key string, r s
 	if ctx.Err() != nil {
 		return studio.Task{}, ctx.Err()
 	}
-	dir, e := os.MkdirTemp("", "aigc-facefusion-job-")
+	dir, e := os.MkdirTemp("", "morpho-facefusion-job-")
 	if e != nil {
 		return studio.Task{}, failure("创建FaceFusion临时目录失败")
 	}

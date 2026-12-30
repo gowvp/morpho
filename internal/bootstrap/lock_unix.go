@@ -16,7 +16,7 @@ func lockDataDir(dir string) (func(), error) {
 	}
 	if e = unix.Flock(int(f.Fd()), unix.LOCK_EX|unix.LOCK_NB); e != nil {
 		f.Close()
-		return nil, errors.New("此素材库已由另一个AIGC Studio实例使用")
+		return nil, errors.New("此素材库已由另一个Morpho实例使用")
 	}
 	return func() { _ = unix.Flock(int(f.Fd()), unix.LOCK_UN); _ = f.Close() }, nil
 }

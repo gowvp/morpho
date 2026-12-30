@@ -4,20 +4,20 @@ import { readFile, mkdir } from 'node:fs/promises'
 import { resolve } from 'node:path'
 import assert from 'node:assert/strict'
 
-const nodeModules=process.env.AIGC_NODE_MODULES||resolve('web/node_modules')
+const nodeModules=process.env.MORPHO_NODE_MODULES||resolve('web/node_modules')
 const require=createRequire(resolve(nodeModules,'../package.json'))
 const {chromium}=require('@playwright/test')
-if(!process.env.AIGC_FIXTURE_READY||!process.env.AIGC_EVIDENCE)throw Error('private fixture descriptor and evidence required')
-const {url,secret,source,destination}=JSON.parse(await readFile(process.env.AIGC_FIXTURE_READY,'utf8'))
+if(!process.env.MORPHO_FIXTURE_READY||!process.env.MORPHO_EVIDENCE)throw Error('private fixture descriptor and evidence required')
+const {url,secret,source,destination}=JSON.parse(await readFile(process.env.MORPHO_FIXTURE_READY,'utf8'))
 assert(url.startsWith('http://127.0.0.1:'))
-const out=resolve(process.env.AIGC_EVIDENCE);await mkdir(out,{recursive:true})
+const out=resolve(process.env.MORPHO_EVIDENCE);await mkdir(out,{recursive:true})
 const browser=await chromium.launch({headless:true,executablePath:process.env.CHROME_PATH||'/Applications/Google Chrome.app/Contents/MacOS/Google Chrome'})
-const context=await browser.newContext({viewport:{width:1320,height:880},deviceScaleFactor:1,extraHTTPHeaders:{'X-AIGC-Fixture':secret}})
+const context=await browser.newContext({viewport:{width:1320,height:880},deviceScaleFactor:1,extraHTTPHeaders:{'X-Morpho-Fixture':secret}})
 const page=await context.newPage()
 const errors=[],external=[]
 page.on('pageerror',e=>errors.push(e.message))
 await page.route('**/*',r=>{const target=r.request().url();if(target.startsWith(url+'/')||target.startsWith('data:')||target.startsWith('blob:'))return r.continue();external.push(target);return r.abort()})
-const bind='github.com/ixugo/aigc-studio/internal/desktop.Service.'
+const bind='github.com/gowvp/morpho/internal/desktop.Service.'
 try{
  assert.equal((await fetch(url+'/')).status,403)
  // The framework's IPC endpoint must also reject requests without fixture authorization.

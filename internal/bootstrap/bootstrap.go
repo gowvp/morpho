@@ -3,12 +3,12 @@ package bootstrap
 import (
 	"context"
 	"errors"
-	"github.com/ixugo/aigc-studio/internal/core/studio"
-	"github.com/ixugo/aigc-studio/internal/core/studio/stores/studiodb"
-	"github.com/ixugo/aigc-studio/internal/credential"
-	"github.com/ixugo/aigc-studio/internal/media"
-	"github.com/ixugo/aigc-studio/internal/provider"
-	"github.com/ixugo/aigc-studio/internal/provider/facefusion"
+	"github.com/gowvp/morpho/internal/core/studio"
+	"github.com/gowvp/morpho/internal/core/studio/stores/studiodb"
+	"github.com/gowvp/morpho/internal/credential"
+	"github.com/gowvp/morpho/internal/media"
+	"github.com/gowvp/morpho/internal/provider"
+	"github.com/gowvp/morpho/internal/provider/facefusion"
 	"os"
 	"path/filepath"
 	"sync"
@@ -20,7 +20,7 @@ func DefaultDataDir() (string, error) {
 	if e != nil {
 		return "", e
 	}
-	return filepath.Join(d, "AIGC Studio"), nil
+	return filepath.Join(d, "Morpho"), nil
 }
 func Open(dataDir string) (*studio.Core, func(), error) {
 	if e := os.MkdirAll(dataDir, 0700); e != nil {
@@ -54,7 +54,7 @@ func Open(dataDir string) (*studio.Core, func(), error) {
 		"wan":                     provider.Wan{HTTP: http},
 		"seedance":                provider.Seedance{HTTP: http},
 	}
-	if os.Getenv("AIGC_ENABLE_FACEFUSION") == "1" {
+	if os.Getenv("MORPHO_ENABLE_FACEFUSION") == "1" {
 		probe, cancel := context.WithTimeout(context.Background(), 12*time.Second)
 		if a, e := facefusion.New(probe); e == nil {
 			adapters["facefusion-local"] = a

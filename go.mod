@@ -1,4 +1,4 @@
-module github.com/ixugo/aigc-studio
+module github.com/gowvp/morpho
 
 go 1.27.0
 

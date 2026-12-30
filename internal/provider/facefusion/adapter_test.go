@@ -18,7 +18,7 @@ import (
 	"testing"
 	"time"
 
-	"github.com/ixugo/aigc-studio/internal/core/studio"
+	"github.com/gowvp/morpho/internal/core/studio"
 )
 
 func requireSandbox(t *testing.T) {
@@ -64,12 +64,12 @@ func TestLocalRunnerFixture(t *testing.T) {
 [ "$4" = "--processors" ] && [ "$5" = "face_swapper" ]
 [ "$6" = "-s" ] && [ -f "$7" ] && [ "$8" = "-t" ] && [ -f "$9" ]
 source="$7"
-[ -z "${AIGC_TEST_PRIVATE_SECRET:-}" ]
+[ -z "${MORPHO_TEST_PRIVATE_SECRET:-}" ]
 shift 9
 [ "$1" = "-o" ] && [ ! -e "$2" ] && [ "$3" = "--temp-path" ] && [ -d "$4" ]
 /bin/cp "$source" "$2"
 `)
-	t.Setenv("AIGC_TEST_PRIVATE_SECRET", "not-for-child")
+	t.Setenv("MORPHO_TEST_PRIVATE_SECRET", "not-for-child")
 	a, e := New(t.Context())
 	if e != nil {
 		t.Fatal(e)

@@ -11,8 +11,8 @@ import (
 	"net/http/httptest"
 	"testing"
 
-	"github.com/ixugo/aigc-studio/internal/core/studio"
-	"github.com/ixugo/aigc-studio/internal/web/studioapi"
+	"github.com/gowvp/morpho/internal/core/studio"
+	"github.com/gowvp/morpho/internal/web/studioapi"
 )
 
 // Exercise the actual Gin handler behind the Wails asset middleware, with
@@ -59,7 +59,7 @@ func TestActualStudioAPIThroughAssetMiddleware(t *testing.T) {
 			req.Header.Set("Content-Type", form.FormDataContentType())
 			req.Header.Set("Origin", test.origin)
 			if test.writeHeader {
-				req.Header.Set("X-AIGC-Studio", "1")
+				req.Header.Set("X-Morpho", "1")
 			}
 			out := httptest.NewRecorder()
 			h.ServeHTTP(out, req)

@@ -17,10 +17,10 @@ import (
 	"path/filepath"
 	"strconv"
 
-	"github.com/ixugo/aigc-studio/internal/bootstrap"
-	"github.com/ixugo/aigc-studio/internal/desktop"
-	"github.com/ixugo/aigc-studio/internal/web/studioapi"
-	webassets "github.com/ixugo/aigc-studio/web"
+	"github.com/gowvp/morpho/internal/bootstrap"
+	"github.com/gowvp/morpho/internal/desktop"
+	"github.com/gowvp/morpho/internal/web/studioapi"
+	webassets "github.com/gowvp/morpho/web"
 	"github.com/wailsapp/wails/v3/pkg/application"
 )
 
@@ -42,7 +42,7 @@ func run() error {
 	if *ready == "" {
 		return fmt.Errorf("ready path required")
 	}
-	dir, err := os.MkdirTemp("", "aigc-wails-fixture-")
+	dir, err := os.MkdirTemp("", "morpho-wails-fixture-")
 	if err != nil {
 		return err
 	}
@@ -85,7 +85,7 @@ func run() error {
 	middleware := func(next http.Handler) http.Handler {
 		protected := desktop.AssetMiddleware(api)(next)
 		return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
-			if subtle.ConstantTimeCompare([]byte(r.Header.Get("X-AIGC-Fixture")), []byte(secret)) != 1 {
+			if subtle.ConstantTimeCompare([]byte(r.Header.Get("X-Morpho-Fixture")), []byte(secret)) != 1 {
 				http.Error(w, "fixture authentication required", http.StatusForbidden)
 				return
 			}
@@ -98,7 +98,7 @@ func run() error {
 	}
 	defer os.Remove(*ready)
 	app := application.New(application.Options{
-		Name:     "AIGC Wails IPC fixture",
+		Name:     "Morpho Wails IPC fixture",
 		Server:   application.ServerOptions{Host: "127.0.0.1", Port: port},
 		Services: []application.Service{application.NewService(service)},
 		Assets:   application.AssetOptions{Handler: application.AssetFileServerFS(webassets.FS), Middleware: middleware, DisableLogging: true},

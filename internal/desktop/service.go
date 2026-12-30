@@ -13,7 +13,7 @@ import (
 	"sync"
 	"uuid"
 
-	"github.com/ixugo/aigc-studio/internal/core/studio"
+	"github.com/gowvp/morpho/internal/core/studio"
 )
 
 const maxFiles = 32

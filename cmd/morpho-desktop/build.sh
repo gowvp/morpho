@@ -9,7 +9,7 @@ skip_ui=false
 version=0.1.0
 
 usage() {
-  echo "用法: cmd/aigc-desktop/build.sh [--skip-ui] [--target darwin/arm64] [--version 0.1.0]"
+  echo "用法: cmd/morpho-desktop/build.sh [--skip-ui] [--target darwin/arm64] [--version 0.1.0]"
 }
 
 while [[ $# -gt 0 ]]; do
@@ -50,9 +50,9 @@ fi
 [[ -s "$root/web/dist/index.html" ]] || { echo "缺少 web/dist/index.html，先构建 Web" >&2; exit 1; }
 
 cd "$root"
-binary="$out/AIGC Studio"
-[[ "$target_os" != windows ]] || binary="$out/AIGC Studio.exe"
-args=(-trimpath -ldflags "-s -w" -o "$binary" ./cmd/aigc-desktop)
+binary="$out/Morpho"
+[[ "$target_os" != windows ]] || binary="$out/Morpho.exe"
+args=(-trimpath -ldflags "-s -w" -o "$binary" ./cmd/morpho-desktop)
 if [[ "$target_os" == "$host_os" && "$target_arch" == "$host_arch" && "$target_os" == darwin ]]; then
   GOOS="$target_os" GOARCH="$target_arch" CGO_ENABLED=1 go build "${args[@]}"
 elif [[ "$target_os" == linux || "$target_os" == darwin ]]; then
@@ -66,16 +66,16 @@ echo "可执行文件: $binary"
 
 # Only Darwin hosts can create/sign the macOS bundle using Apple tools.
 if [[ "$target_os" == darwin && "$host_os" == darwin ]]; then
-  app="$out/AIGC Studio.app"
+  app="$out/Morpho.app"
   mkdir -p "$app/Contents/MacOS" "$app/Contents/Resources"
-  cp "$binary" "$app/Contents/MacOS/AIGC Studio"
-  chmod 755 "$app/Contents/MacOS/AIGC Studio"
+  cp "$binary" "$app/Contents/MacOS/Morpho"
+  chmod 755 "$app/Contents/MacOS/Morpho"
 
-  tmp="$(mktemp -d "${TMPDIR:-/tmp}/aigc-icon.XXXXXX")"
+  tmp="$(mktemp -d "${TMPDIR:-/tmp}/morpho-icon.XXXXXX")"
   trap 'rm -rf -- "$tmp"' EXIT
-  setdir="$tmp/AIGCStudio.iconset"
+  setdir="$tmp/Morpho.iconset"
   mkdir "$setdir"
-  icon="$root/cmd/aigc-desktop/assets/icon.png"
+  icon="$root/cmd/morpho-desktop/assets/icon.png"
   for size in 16 32 128 256 512; do
     sips -z "$size" "$size" "$icon" --out "$setdir/icon_${size}x${size}.png" >/dev/null
     doubled=$((size*2))
@@ -86,10 +86,10 @@ if [[ "$target_os" == darwin && "$host_os" == darwin ]]; then
 <?xml version="1.0" encoding="UTF-8"?>
 <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
 <plist version="1.0"><dict>
-  <key>CFBundleName</key><string>AIGC Studio</string>
-  <key>CFBundleDisplayName</key><string>AIGC Studio</string>
-  <key>CFBundleExecutable</key><string>AIGC Studio</string>
-  <key>CFBundleIdentifier</key><string>space.golang.aigcstudio</string>
+  <key>CFBundleName</key><string>Morpho</string>
+  <key>CFBundleDisplayName</key><string>Morpho</string>
+  <key>CFBundleExecutable</key><string>Morpho</string>
+  <key>CFBundleIdentifier</key><string>space.golang.morpho</string>
   <key>CFBundlePackageType</key><string>APPL</string>
   <key>CFBundleInfoDictionaryVersion</key><string>6.0</string>
   <key>CFBundleShortVersionString</key><string>$version</string>

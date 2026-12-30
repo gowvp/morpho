@@ -7,9 +7,9 @@ import (
 	"net/http"
 
 	"github.com/google/wire"
-	"github.com/ixugo/aigc-studio/internal/conf"
-	"github.com/ixugo/aigc-studio/internal/data"
-	"github.com/ixugo/aigc-studio/internal/web/api"
+	"github.com/gowvp/morpho/internal/conf"
+	"github.com/gowvp/morpho/internal/data"
+	"github.com/gowvp/morpho/internal/web/api"
 )
 
 func WireApp(bc *conf.Bootstrap, log *slog.Logger) (http.Handler, func(), error) {

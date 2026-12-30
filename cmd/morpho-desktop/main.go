@@ -15,10 +15,10 @@ import (
 	"runtime"
 
 	"github.com/gin-gonic/gin"
-	"github.com/ixugo/aigc-studio/internal/bootstrap"
-	"github.com/ixugo/aigc-studio/internal/desktop"
-	"github.com/ixugo/aigc-studio/internal/web/studioapi"
-	webassets "github.com/ixugo/aigc-studio/web"
+	"github.com/gowvp/morpho/internal/bootstrap"
+	"github.com/gowvp/morpho/internal/desktop"
+	"github.com/gowvp/morpho/internal/web/studioapi"
+	webassets "github.com/gowvp/morpho/web"
 	godddweb "github.com/ixugo/goddd/pkg/web"
 	"github.com/wailsapp/wails/v3/pkg/application"
 )
@@ -63,16 +63,16 @@ func run(dataDir string) error {
 	godddweb.SetRelease()
 	api := studioapi.New(core)
 	app := application.New(application.Options{
-		Name:        "AIGC Studio",
+		Name:        "Morpho",
 		Icon:        icon,
-		Description: "AIGC Studio",
+		Description: "Morpho",
 		Services:    []application.Service{application.NewService(service)},
 		Assets:      application.AssetOptions{Handler: application.AssetFileServerFS(webassets.FS), Middleware: desktop.AssetMiddleware(api), DisableLogging: true},
 		Mac:         application.MacOptions{ApplicationShouldTerminateAfterLastWindowClosed: true},
 	})
 	picker.App = app
 	picker.Window = app.Window.NewWithOptions(application.WebviewWindowOptions{
-		Title: "AIGC Studio", URL: "/", Width: 1320, Height: 880, MinWidth: 880, MinHeight: 640,
+		Title: "Morpho", URL: "/", Width: 1320, Height: 880, MinWidth: 880, MinHeight: 640,
 		InitialPosition:  application.WindowCentered,
 		BackgroundColour: application.NewRGB(248, 249, 249),
 		// Deliberately use native chooser or browser File objects, not
@@ -95,7 +95,7 @@ func main() {
 			return
 		}
 		// Startup errors must not dump provider arguments or credential data.
-		log.Print(fmt.Sprintf("AIGC Studio 启动失败：%v", err))
+		log.Print(fmt.Sprintf("Morpho 启动失败：%v", err))
 		os.Exit(1)
 	}
 }

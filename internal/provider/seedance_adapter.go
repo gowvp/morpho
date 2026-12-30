@@ -3,8 +3,8 @@ package provider
 import (
 	"context"
 	"errors"
-	"github.com/ixugo/aigc-studio/internal/core/studio"
-	"github.com/ixugo/aigc-studio/internal/provider/seedance"
+	"github.com/gowvp/morpho/internal/core/studio"
+	"github.com/gowvp/morpho/internal/provider/seedance"
 	"io"
 	"net/http"
 	"slices"

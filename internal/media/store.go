@@ -21,7 +21,7 @@ import (
 	"time"
 	"uuid"
 
-	"github.com/ixugo/aigc-studio/internal/core/studio"
+	"github.com/gowvp/morpho/internal/core/studio"
 )
 
 const MaxAssetBytes int64 = 256 << 20

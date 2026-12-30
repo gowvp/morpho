@@ -7,13 +7,13 @@ import (
 	"github.com/keybase/go-keychain"
 )
 
-const service = "com.ixugo.aigc-studio.provider"
+const service = "com.gowvp.morpho.provider"
 
 type systemKeychain struct{}
 
 func System() Secure { return systemKeychain{} }
 func (sys systemKeychain) Put(id, key string) error {
-	item := keychain.NewGenericPassword(service, id, "AIGC Studio", []byte(key), "")
+	item := keychain.NewGenericPassword(service, id, "Morpho", []byte(key), "")
 	err := keychain.AddItem(item)
 	if errors.Is(err, keychain.ErrorDuplicateItem) {
 		query := keychain.NewItem()

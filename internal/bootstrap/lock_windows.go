@@ -18,7 +18,7 @@ func lockDataDir(dir string) (func(), error) {
 	var ov windows.Overlapped
 	if e = windows.LockFileEx(h, windows.LOCKFILE_EXCLUSIVE_LOCK|windows.LOCKFILE_FAIL_IMMEDIATELY, 0, 1, 0, &ov); e != nil {
 		f.Close()
-		return nil, errors.New("此素材库已由另一个AIGC Studio实例使用")
+		return nil, errors.New("此素材库已由另一个Morpho实例使用")
 	}
 	return func() { _ = windows.UnlockFileEx(h, 0, 1, 0, &ov); _ = f.Close() }, nil
 }

@@ -7,13 +7,12 @@
 package app
 
 import (
+	"github.com/gowvp/morpho/internal/conf"
+	"github.com/gowvp/morpho/internal/data"
+	"github.com/gowvp/morpho/internal/web/api"
+	"github.com/ixugo/goddd/domain/version/versionapi"
 	"log/slog"
 	"net/http"
-
-	"github.com/ixugo/goddd/domain/version/versionapi"
-	"github.com/ixugo/aigc-studio/internal/conf"
-	"github.com/ixugo/aigc-studio/internal/data"
-	"github.com/ixugo/aigc-studio/internal/web/api"
 )
 
 // Injectors from wire.go:

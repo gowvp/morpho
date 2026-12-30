@@ -1,6 +1,6 @@
 openapi: 3.1.0
 info:
-  title: AIGC Studio 本地接口
+  title: Morpho 本地接口
   version: 0.1.0
 servers:
   - url: /api/v1
@@ -81,7 +81,7 @@ paths:
       responses: {'200': {description: 新Job}, '400': {description: 授权或状态错误}}
 components:
   parameters:
-    localWrite: {name: X-AIGC-Studio, in: header, required: true, schema: {type: string, const: '1'}}
+    localWrite: {name: X-Morpho, in: header, required: true, schema: {type: string, const: '1'}}
     id: {name: id, in: path, required: true, schema: {type: string}}
   schemas:
     Operation: {type: string, enum: [text_to_video, image_to_video, reference_to_video, image_generate, image_edit, face_swap]}
