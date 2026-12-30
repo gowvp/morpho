@@ -1,6 +1,6 @@
 # 本地验收与复跑
 
-2026-12-30，PG506 Apple Silicon。所有素材均为通过 FFmpeg 生成的固定测试图/视频；不调用收费模型、不使用真实凭据或用户私人照片。浏览器实际 Chrome，真实 API、SQLite、真实磁盘写入与读取，Wails 的独立验收见 [桌面报告](evidence/desktop/README.md)。
+2026-12-30，Apple Silicon（内测名称 AIGC Studio，以下是历史验收记录）。所有素材均为通过 FFmpeg 生成的固定测试图/视频；不调用收费模型、不使用真实凭据或用户私人照片。浏览器实际 Chrome，真实 API、SQLite、真实磁盘写入与读取，Wails 的独立验收见 [桌面报告](evidence/desktop/README.md)。
 
 ## 复跑 Web 实际流程
 
@@ -43,8 +43,12 @@ GOEXPERIMENT= GOTOOLCHAIN=go1.27.3 go test -race -count=1 ./internal/core/studio
 
 另一独立 Chrome 浏览器和隔离数据库实际验证真实 PNG+MP4 拖放、参考素材、暂停/恢复同一任务ID、MP4真实播放和保存。发现三项实际 UI 缺陷（暂停漏统计、视频引用图标撑宽、必需素材缺失可点击生成），已修复并对精确前端复测通过，390px 设置重新排列不截断。证据见 [独立验收](evidence/independent/README.md)。
 
-最终 PG506 macOS ARM64 本地包（产品源 `64237ef`，Go 1.27.3、Wails v3.2.0）：
+内测版 macOS ARM64 本地包（产品源 `64237ef`，Go 1.27.3、Wails v3.2.0）：
 - `build/desktop/darwin-arm64/AIGC Studio.app`，约46MiB，ad-hoc 代码签名 deep/strict 校验成功，Mach-O arm64。
 - 可执行 SHA256 `e0d28f773f13e99800bac5e9e48c5a4ce05962897cdf40e810aeee8c1d6067d5`。
 - 内嵌 index SHA256 `671f43bea9ef898ed6f463121935826177f51ed75a025d300daf55036e6c893e`、CSS `5c79eff0a49fc350920e717686f4a05a4b3c4a197761818f709ac6806d06af92`、JS `d6479606311aaf2bbe63b67b55b17deceda407692a8e2c0cb93cdefaf7d6e947`。
 - 最终源码 Go race 和 vet 通过，最终真实 Chrome 全流程通过。Wails 原生 macOS 窗口尚未实际完成可视化验收（设备锁屏/后台窗口黑色）；不借此宣称旧系统兼容或实际云模型可用。
+
+## Morpho 更名回归
+
+Go 模块、Wails 绑定、前端包、应用名称及本地 API 请求头同步更名。Go vet（默认、e2e 和 server 标签相关入口）及前端 TypeScript/Vite 构建通过；Wails server-tag 实际 Chrome IPC 回归通过，合成 PNG 导入/导出 SHA256 一致、Range 206、未授权请求 403、0 页面错误、0 外部网络请求。见 [当前界面](evidence/morpho-workspace.png) 和 [回归数据](evidence/morpho-ipc-result.json)。不是原生系统窗口、真实云生成或换脸推理验收。

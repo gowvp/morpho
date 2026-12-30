@@ -1,8 +1,8 @@
-# AIGC Studio
+# Morpho（幻蝶）
 
 本地 AI 图像与视频创作工作台。GoDDD + SQLite + Wails 3，React / Vite 8 / Ant Design / TanStack Query。素材、任务和成品均保存在本机。应用不启动公网 HTTP 服务。
 
-![创作工作台](docs/evidence/01-workspace.png)
+![创作工作台](docs/evidence/morpho-workspace.png)
 
 ## 启动
 
@@ -10,10 +10,10 @@
 
 ```bash
 make desktop
-# macOS: build/desktop 下的 AIGC Studio.app
+# macOS: build/desktop 下的 Morpho.app
 ```
 
-已有本地构建时也可在项目根运行 `go run ./cmd/aigc-desktop`。不使用旧 GoDDD 模板的 Web server 入口，不运行 Dockerfile / docker-compose.yml（它们属于初始化模板，非本项目发行方式）。可使用 `-data-dir` 指定专用本地数据目录。
+已有本地构建时也可在项目根运行 `go run ./cmd/morpho-desktop`。不使用旧 GoDDD 模板的 Web server 入口，不运行 Dockerfile / docker-compose.yml（它们属于初始化模板，非本项目发行方式）。可使用 `-data-dir` 指定专用本地数据目录。新版默认数据目录为 `Morpho`；旧内测版的 `AIGC Studio` 数据不会被修改，可通过 `-data-dir` 指向旧目录继续使用。由于新应用使用新的系统钥匙串服务标识，旧供应商密钥如有保存需重新配置。
 
 ## 操作
 
@@ -41,10 +41,10 @@ make desktop
 在已合法安装 FaceFusion、准备本地模型并且启用网络隔离能力的设备，从终端运行：
 
 ```bash
-AIGC_ENABLE_FACEFUSION=1 go run ./cmd/aigc-desktop
+MORPHO_ENABLE_FACEFUSION=1 go run ./cmd/morpho-desktop
 ```
 
-探针通过才出现 FaceFusion 本地供应商，创建时名称和 model `facefusion-local` 即可，不需要密钥。当前 PG506 未安装实际 FaceFusion，只有离线启动器与输出校验的安全合成测试；真正推理尚未验收。Windows 暂不启用此 runner，Linux 沙箱未实机验证。参照编辑与 FaceFusion 实际换脸不同。
+探针通过才出现 FaceFusion 本地供应商，创建时名称和 model `facefusion-local` 即可，不需要密钥。此前验收环境未安装实际 FaceFusion，只有离线启动器与输出校验的安全合成测试；真正推理尚未验收。Windows 暂不启用此 runner，Linux 沙箱未实机验证。参照编辑与 FaceFusion 实际换脸不同。
 
 ## 本地安全
 

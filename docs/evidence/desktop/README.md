@@ -3,8 +3,8 @@
 ## 验证边界
 
 - 主线 UI 冻结 `e5e858f`，原生宿主合并构建源码 `cd2fe6c0618389a8b4ffbe1928ecf7fdf37664fe`。真实 React + Ant Design + Vite 8.4.6 产物。
-- 真实 PG506 macOS 27.0.1 / ARM64，Go 1.28rc1。构建产物 ad-hoc 签名，`codesign --verify --deep --strict` 通过。链接器对依赖的 macOS 版本发出警告；不能声称已兼容 macOS 11/13。
-- 原生应用早一版（UI `296b877`，宿主相同）在 PG 后台启动，系统窗口已创建、隔离 SQLite 成功初始化、进程没有 TCP listener，但捕获到原生 WebView 为黑色（pg-native-blank.png）。未把它当作原生验收通过。最终冻结版本重新打包、签名检查通过。另一设备 xx Mac 处于锁屏状态，不解锁或唤醒，不声称该设备界面已验收。
+- 实际 macOS 27.0.1 / ARM64，Go 1.28rc1。构建产物 ad-hoc 签名，`codesign --verify --deep --strict` 通过。链接器对依赖的 macOS 版本发出警告；不能声称已兼容 macOS 11/13。
+- 原生应用早一版（UI `296b877`，宿主相同）在后台启动，系统窗口已创建、隔离 SQLite 成功初始化、进程没有 TCP listener，但捕获到原生 WebView 为黑色（pg-native-blank.png）。未把它当作原生验收通过。最终冻结版本重新打包、签名检查通过。另一测试设备处于锁屏状态，不解锁或唤醒，不声称该设备界面已验收。
 - Wails **官方 server build tag** 用完整冻结版 UI、真实 Wails Go RPC 绑定、真实 GoDDD/Gin API、实际 SQLite 和固定的合成素材选择器；这些证据不是原生窗口或系统文件对话框交互。生产入口仍以 `!server` 隔离，未开放端口。
 - 两次 Wails browser IPC fixture 执行均通过。最终结果见 `wails-ipc-result.json`：原生形式调用 ImportFiles/SaveAsset（实际 Wails `Call.ByName`），合成 PNG 导出 7,763 字节，SHA-256 与源图一致；不存在的素材路径拒绝，生命周期方法不绑定，API Range 206，静态和 IPC 端点未带 fixture secret 均 403，0 个页面异常和 0 个外部请求。System.IsDesktop() 在 server mode 为 false。截图 wails-page.png、wails-library.png 是真实 headless Chrome，不是 native WebView。
 - 没有读取私人素材、调用供应商模型、使用真实 API Key、支付或启动真实换脸程序。

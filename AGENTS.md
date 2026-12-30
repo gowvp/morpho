@@ -1,4 +1,4 @@
-# AIGC Studio
+# Morpho
 
 - 使用实际 GoDDD v1.8.3 项目架构、Go 1.27、SQLite（本地工作台）、Wails 3、React、Vite 8、Ant Design、TanStack React Query、Yarn；web 文件内嵌二进制，默认原生桌面，不监听公网。
 - Core 依赖领域 Storer/Port，DB/供应商/文件/凭据为被动适配器，HTTP/Wails 为主动适配层；不要手写 wire_gen.go；按 goddd、use-modern-go、tdd-mastery、git-workflow、persistent-memory skills。
